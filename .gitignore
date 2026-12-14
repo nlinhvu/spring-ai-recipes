@@ -1,6 +1,11 @@
 # Gradle build output and caches
 **/.gradle/
 **/build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# Spring Initializr generated help
+HELP.md
 
 # Node.js frontends in recipe modules
 node_modules/
@@ -30,6 +35,8 @@ replay_pid*
 .sts4-cache/
 .apt_generated/
 bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
 out/
 .vscode/
 nbproject/private/

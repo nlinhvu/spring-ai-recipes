@@ -32,7 +32,7 @@ Run a recipe's tests with:
 
 On Windows, use `gradlew.bat` instead of `./gradlew`.
 
-Shared plugin, dependency, application, and Java toolchain versions are managed in the root `build.gradle`. The root `settings.gradle` lists the Gradle subprojects. Import the root project in IntelliJ to load all recipes together. List projects with `./gradlew projects`, compile all application and test sources with `./gradlew testClasses`, or build all recipes with `./gradlew build` (some tests require API keys or running services). Existing recipe wrappers can still be used from their directories; without local settings files they use the shared root build.
+Shared plugin, dependency, application, and Java toolchain versions are managed in the root `build.gradle`. The root `settings.gradle` lists the Gradle subprojects. Import the root project in IntelliJ to load all recipes together. List projects with `./gradlew projects`, compile all application and test sources with `./gradlew testClasses`, or build all recipes with `./gradlew build` (some tests require API keys or running services). All recipes share the root Gradle wrapper. From a recipe directory, use `../gradlew` or `../../gradlew` for nested projects.
 
 For `jbang-tool-use`, run the Java entry point from its directory:
 
@@ -401,7 +401,7 @@ For local services, start the service from the recipe directory before launching
 ```bash
 cd redis-semantic-cache
 docker compose up -d
-./gradlew bootRun
+../gradlew bootRun
 ```
 
 The Qdrant recipes include their own `compose.yaml`; `rag`, `rag-tool`, `rag-conversation-aware`, `rag-metadata-filter`, `rag-hyde`, `rag-hybrid`, `rag-reranking`, `redis-semantic-cache`, and `qdrant-semantic-cache` are the recipes that need an additional service.
@@ -415,7 +415,6 @@ The root contains `build.gradle`, `settings.gradle`, and the Gradle wrapper. Eac
 ```text
 <recipe>/
 ├── build.gradle
-├── gradlew
 └── src/
     ├── main/java/
     ├── main/resources/application.yaml
