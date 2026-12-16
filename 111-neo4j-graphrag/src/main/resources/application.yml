@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: application
+
+  ai:
+    openai:
+      api-key: ${GEMINI_API_KEY:}
+      base-url: https://generativelanguage.googleapis.com/v1beta/openai
+      chat:
+        model: gemini-3.1-flash-lite
+
+  neo4j:
+    uri: bolt://localhost:7687
+    authentication:
+      username: neo4j
+      password: secretpassword
+
+management:
+  opentelemetry:
+    tracing:
+      sampler: always_on
+
+  otlp:
+    metrics:
+      export:
+        enabled: false
+
+logging:
+  level:
+    org.zalando: trace
