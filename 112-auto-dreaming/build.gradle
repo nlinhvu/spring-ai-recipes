@@ -1,0 +1,22 @@
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.ai:spring-ai-bom:2.1.0"
+    }
+}
+
+dependencies {
+    implementation 'org.springframework.ai:spring-ai-starter-model-openai'
+    implementation 'org.springframework.ai:spring-ai-session-advisor' // SessionAdvisors, SessionRepository, SessionService definitions/classes
+    implementation 'org.springframework.ai:spring-ai-autoconfigure-model-session' // for SessionService bean
+
+    implementation 'org.springaicommunity:spring-ai-agent-utils:0.14.0'
+
+    implementation 'org.springframework.boot:spring-boot-starter'
+    implementation 'org.springframework.boot:spring-boot-starter-opentelemetry'
+
+    implementation 'org.zalando:logbook-spring-boot-starter'
+    implementation 'org.zalando:logbook-okhttp'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}

@@ -13,7 +13,7 @@ Gradle recipes are subprojects of a shared root build; `mcp-server-oauth` contai
 - JBang, for `jbang-tool-use` and `jbang-mcp`
 - Node.js and npm, for the `100-ag-ui` and `102-ag-ui-mcp-apps` frontends and the exchange-rate MCP server used by `22-bank-support-agent`
 
-The Gradle build uses Spring Boot 4.2.0 and defaults to Spring AI 2.0.1. The recipes `105-responses-api`, `106-hosted-tools-code-interpreter`, and `107-hosted-tools-filesearch` import Spring AI 2.1.0-RC1 for Responses API support. `108-session-memory`, `109-tool-confirmation`, `110-simple-graphrag`, and `111-neo4j-graphrag` use Spring AI 2.1.0.
+The Gradle build uses Spring Boot 4.2.0 and defaults to Spring AI 2.0.1. The recipes `105-responses-api`, `106-hosted-tools-code-interpreter`, and `107-hosted-tools-filesearch` import Spring AI 2.1.0-RC1 for Responses API support. `108-session-memory`, `109-tool-confirmation`, `110-simple-graphrag`, `111-neo4j-graphrag`, and `112-auto-dreaming` use Spring AI 2.1.0.
 
 Dependencies are downloaded from Maven Central through Gradle or JBang. Recipes with Inspector integration use the local [`inspector-client`](inspector-client) Gradle library module; they do not require installing an external Inspector starter into your local Maven repository. The local [`inspector-collector`](inspector-collector) application collects and displays those events (see [Inspector collector](#inspector-collector)).
 
@@ -169,6 +169,7 @@ Open the URL printed by Vite and ask for the weather in zip code `10001` to try 
 | 75 | [`109-tool-confirmation`](109-tool-confirmation) | Look up a contact and approve or deny a simulated email before the tool runs | Gemini, Spring AI 2.1.0 |
 | 76 | [`110-simple-graphrag`](110-simple-graphrag) | Build an in-memory knowledge graph and query it to connect board games, designers, and publishers | Gemini, Spring AI 2.1.0 |
 | 77 | [`111-neo4j-graphrag`](111-neo4j-graphrag) | Store board game relationships in Neo4j and answer questions with Cypher queries | Gemini, Neo4j, Spring AI 2.1.0 |
+| 78 | [`112-auto-dreaming`](112-auto-dreaming) | Save long-term memories and use `/dream` to propose changes in the background | Gemini, Spring AI 2.1.0, Spring AI Agent Utils 0.14.0 |
 
 ## Inspector client
 
@@ -220,7 +221,7 @@ Model provider API keys are read from environment variables and are intentionall
 | Variable | Used by |
 | --- | --- |
 | `OPENAI_API_KEY` | `02-rag`, `03-modular-rag`, `08-tool-search-tool`, `09-tool-search-tool-jev`, `23-multimodality-2-image-generation`, `23-multimodality-3-speech-and-transcription`, `23-multimodality-4-audio-chat`, `105-responses-api`, `106-hosted-tools-code-interpreter`, `107-hosted-tools-filesearch`, `voicechat-stt`, `voicechat-tts`, and the OpenAI portion of `voicechat-tts-elevenlabs` |
-| `GEMINI_API_KEY` | Gemini-based examples, including `01-chat-memory`, `04-guardrails-input`, `05-guardrails-structured-output`, `06-guardrails-builtin-structured-output`, `07-guardrails-jev`, `10-as-a-judge-llm`, `11-as-a-judge-jev`, `12-tool-argument-augmenter`, `13-skills`, `14-todo-write`, `15-ask-user-question`, `16-subagents`, `19-auto-memory`, `20-memory-session`, `22-bank-support-agent`, `23-multimodality-1-vision-chat`, `23-multimodality-5-gemini-image-chat`, `108-session-memory`, `109-tool-confirmation`, `110-simple-graphrag`, `111-neo4j-graphrag`, and other recipes using either Google GenAI or the OpenAI-compatible Gemini endpoint |
+| `GEMINI_API_KEY` | Gemini-based examples, including `01-chat-memory`, `04-guardrails-input`, `05-guardrails-structured-output`, `06-guardrails-builtin-structured-output`, `07-guardrails-jev`, `10-as-a-judge-llm`, `11-as-a-judge-jev`, `12-tool-argument-augmenter`, `13-skills`, `14-todo-write`, `15-ask-user-question`, `16-subagents`, `19-auto-memory`, `20-memory-session`, `22-bank-support-agent`, `23-multimodality-1-vision-chat`, `23-multimodality-5-gemini-image-chat`, `108-session-memory`, `109-tool-confirmation`, `110-simple-graphrag`, `111-neo4j-graphrag`, `112-auto-dreaming`, and other recipes using either Google GenAI or the OpenAI-compatible Gemini endpoint |
 | `TYPESAFE_API_KEY` | `typesafe-simple` (defaults to `nothing`), `03-modular-rag`, `07-guardrails-jev`, `09-tool-search-tool-jev`, and `11-as-a-judge-jev` (the latter four default to `ollama`), all configured for a local endpoint |
 | `ELEVENLABS_API_KEY` | `voicechat-tts-elevenlabs` |
 
@@ -297,11 +298,11 @@ OPENAI_API_KEY=your-api-key java -jar 107-hosted-tools-filesearch/build/libs/107
 
 Ask a question about your uploaded documents at the console prompt. Blank lines are skipped; use Ctrl+C to stop. The module imports Spring AI `2.1.0-RC1` and logs chat and HTTP traffic through `SimpleLoggerAdvisor` and Logbook.
 
-**Session memory, tool confirmation, and GraphRAG (108–111)**
+**Gemini console recipes (108–112)**
 
-These four console recipes use `gemini-3.1-flash-lite` through Gemini's OpenAI-compatible endpoint. Set `GEMINI_API_KEY` in your shell and run the commands from the repository root. Run the JAR directly so the application can read your input. Press Ctrl+C to exit.
+These five console recipes use `gemini-3.1-flash-lite` through Gemini's OpenAI-compatible endpoint. Set `GEMINI_API_KEY` in your shell and run the commands from the repository root. Run the JAR directly so the application can read your input. Press Ctrl+C to exit.
 
-All four recipes enable OpenTelemetry tracing and disable OTLP metrics export. Logbook prints HTTP requests and responses at `TRACE` level, so use sample data for prompts and email addresses.
+All five recipes enable OpenTelemetry tracing and disable OTLP metrics export. Logbook prints HTTP requests and responses at `TRACE` level, so use sample data for prompts and email addresses.
 
 **108 — Session memory**
 
@@ -360,6 +361,23 @@ RETURN designer.name AS sharedDesigner
 ```
 
 After exiting the application, stop Neo4j with `docker compose -f 111-neo4j-graphrag/compose.yaml stop`.
+
+**112 — Auto Dreaming**
+
+The `DEMO` chat session lives in memory and resets when the application exits. `AutoMemoryToolsAdvisor` gives the assistant tools to save long-term memories on disk. The `agent.memories.dir` setting in [application.yml](112-auto-dreaming/src/main/resources/application.yml) defaults to `./112-auto-dreaming/.agent/memories`, relative to the working directory.
+
+With `GEMINI_API_KEY` set, run these commands from the repository root.
+
+```bash
+./gradlew :112-auto-dreaming:bootJar
+java -jar 112-auto-dreaming/build/libs/112-auto-dreaming-0.0.1-SNAPSHOT.jar
+```
+
+1. Ask `Remember for future sessions that I prefer Java examples with Gradle.` Check the memory directory for the saved preference.
+2. Enter `/dream` on its own line. This manually starts a background review of the saved memories. You can keep chatting while `DreamRunner` works.
+3. Wait for `Dream result status` and `Dream result summary` in the console. Review the timestamped copy under `112-auto-dreaming/.agent/memories/.dream-proposals/`. In `DreamMode.PROPOSE`, the review leaves the original memory files unchanged.
+
+Use sample preferences and keep generated memory files and proposals out of version control.
 
 The `01-chat-memory` recipe uses `MessageWindowChatMemory` with a maximum of 10 messages and `MessageChatMemoryAdvisor`. It introduces a name, then asks the model to recall it using the same conversation ID. Memory is held in-process and starts fresh on each run.
 
