@@ -8,12 +8,13 @@ Gradle recipes are subprojects of a shared root build; `mcp-server-oauth` contai
 
 - Java 25 (the projects use the Gradle Java toolchain)
 - An API key for recipes that use a hosted model provider
+- Speakers or headphones for `113-qxotic-voicechat-tts`, plus microphone access for spoken input
 - Docker with Compose, for the Redis, Qdrant, and Neo4j recipes
 - A local Ollama installation, for recipes that use Ollama
 - JBang, for `jbang-tool-use` and `jbang-mcp`
 - Node.js and npm, for the `100-ag-ui` and `102-ag-ui-mcp-apps` frontends and the exchange-rate MCP server used by `22-bank-support-agent`
 
-The Gradle build uses Spring Boot 4.2.0 and defaults to Spring AI 2.0.1. The recipes `105-responses-api`, `106-hosted-tools-code-interpreter`, and `107-hosted-tools-filesearch` import Spring AI 2.1.0-RC1 for Responses API support. `108-session-memory`, `109-tool-confirmation`, `110-simple-graphrag`, `111-neo4j-graphrag`, and `112-auto-dreaming` use Spring AI 2.1.0.
+The Gradle build uses Spring Boot 4.2.0 and defaults to Spring AI 2.0.1. The recipes `105-responses-api`, `106-hosted-tools-code-interpreter`, and `107-hosted-tools-filesearch` import Spring AI 2.1.0-RC1 for Responses API support. `108-session-memory`, `109-tool-confirmation`, `110-simple-graphrag`, `111-neo4j-graphrag`, `112-auto-dreaming`, and `113-qxotic-voicechat-tts` use Spring AI 2.1.0.
 
 Dependencies are downloaded from Maven Central through Gradle or JBang. Recipes with Inspector integration use the local [`inspector-client`](inspector-client) Gradle library module; they do not require installing an external Inspector starter into your local Maven repository. The local [`inspector-collector`](inspector-collector) application collects and displays those events (see [Inspector collector](#inspector-collector)).
 
@@ -170,6 +171,7 @@ Open the URL printed by Vite and ask for the weather in zip code `10001` to try 
 | 76 | [`110-simple-graphrag`](110-simple-graphrag) | Build an in-memory knowledge graph and query it to connect board games, designers, and publishers | Gemini, Spring AI 2.1.0 |
 | 77 | [`111-neo4j-graphrag`](111-neo4j-graphrag) | Store board game relationships in Neo4j and answer questions with Cypher queries | Gemini, Neo4j, Spring AI 2.1.0 |
 | 78 | [`112-auto-dreaming`](112-auto-dreaming) | Save long-term memories and use `/dream` to propose changes in the background | Gemini, Spring AI 2.1.0, Spring AI Agent Utils 0.14.0 |
+| 79 | [`113-qxotic-voicechat-tts`](113-qxotic-voicechat-tts) | Type or speak a question and hear the answer using local speech and chat models | Qxotic Jinfer 0.3.1, Spring AI 2.1.0 |
 
 ## Inspector client
 
@@ -378,6 +380,23 @@ java -jar 112-auto-dreaming/build/libs/112-auto-dreaming-0.0.1-SNAPSHOT.jar
 3. Wait for `Dream result status` and `Dream result summary` in the console. Review the timestamped copy under `112-auto-dreaming/.agent/memories/.dream-proposals/`. In `DreamMode.PROPOSE`, the review leaves the original memory files unchanged.
 
 Use sample preferences and keep generated memory files and proposals out of version control.
+
+**113 — Local voice chat with Qxotic Jinfer**
+
+Qxotic Jinfer runs all three models locally. Parakeet transcribes microphone input, LiquidAI LFM2.5-350M generates the reply, and Kokoro reads it aloud using the `bm_george` voice. The model and voice settings are under `spring.ai.jinfer` in [application.yml](113-qxotic-voicechat-tts/src/main/resources/application.yml). No hosted model API key or Ollama server is required. Allow time for model downloads on the first run.
+
+Build and run the interactive JAR from the repository root. The Java command enables the same Vector API module that Gradle enables for `bootRun`.
+
+```bash
+./gradlew :113-qxotic-voicechat-tts:bootJar
+java --add-modules jdk.incubator.vector -jar 113-qxotic-voicechat-tts/build/libs/113-qxotic-voicechat-tts-0.0.1-SNAPSHOT.jar
+```
+
+1. Type `My name is Linh.` and press Enter. The app prints the reply and plays it in the background.
+2. When playback finishes, enter `/record`, grant microphone access if prompted, and say “What is my name?”
+3. Enter `/stop` to finish recording. The app prints the transcript, submits it to the chat model, and speaks the answer.
+
+Typed and spoken turns share one in-memory session. You can also type the follow-up question without a microphone. Press Ctrl+C to exit and clear the session.
 
 The `01-chat-memory` recipe uses `MessageWindowChatMemory` with a maximum of 10 messages and `MessageChatMemoryAdvisor`. It introduces a name, then asks the model to recall it using the same conversation ID. Memory is held in-process and starts fresh on each run.
 
