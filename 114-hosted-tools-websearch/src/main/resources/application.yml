@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: application
+
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      chat:
+        api: responses
+      responses:
+        model: gpt-5.1
+        reasoning-effort: low
+        hosted-tools:
+          web-search:
+            enabled: true
+            allowed-domains:
+              - google.com
+              - spring.io
+
+management:
+  opentelemetry:
+    tracing:
+      sampler: always_on
+
+  otlp:
+    metrics:
+      export:
+        enabled: false
+
+logging:
+  level:
+    org.zalando: trace

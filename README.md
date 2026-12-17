@@ -14,7 +14,7 @@ Gradle recipes are subprojects of a shared root build; `mcp-server-oauth` contai
 - JBang, for `jbang-tool-use` and `jbang-mcp`
 - Node.js and npm, for the `100-ag-ui` and `102-ag-ui-mcp-apps` frontends and the exchange-rate MCP server used by `22-bank-support-agent`
 
-The Gradle build uses Spring Boot 4.2.0 and defaults to Spring AI 2.0.1. The recipes `105-responses-api`, `106-hosted-tools-code-interpreter`, and `107-hosted-tools-filesearch` import Spring AI 2.1.0-RC1 for Responses API support. `108-session-memory`, `109-tool-confirmation`, `110-simple-graphrag`, `111-neo4j-graphrag`, `112-auto-dreaming`, and `113-qxotic-voicechat-tts` use Spring AI 2.1.0.
+The Gradle build uses Spring Boot 4.2.0 and defaults to Spring AI 2.0.1. The recipes `105-responses-api`, `106-hosted-tools-code-interpreter`, and `107-hosted-tools-filesearch` import Spring AI 2.1.0-RC1 for Responses API support. `108-session-memory`, `109-tool-confirmation`, `110-simple-graphrag`, `111-neo4j-graphrag`, `112-auto-dreaming`, `113-qxotic-voicechat-tts`, and `114-hosted-tools-websearch` use Spring AI 2.1.0.
 
 Dependencies are downloaded from Maven Central through Gradle or JBang. Recipes with Inspector integration use the local [`inspector-client`](inspector-client) Gradle library module; they do not require installing an external Inspector starter into your local Maven repository. The local [`inspector-collector`](inspector-collector) application collects and displays those events (see [Inspector collector](#inspector-collector)).
 
@@ -172,6 +172,7 @@ Open the URL printed by Vite and ask for the weather in zip code `10001` to try 
 | 77 | [`111-neo4j-graphrag`](111-neo4j-graphrag) | Store board game relationships in Neo4j and answer questions with Cypher queries | Gemini, Neo4j, Spring AI 2.1.0 |
 | 78 | [`112-auto-dreaming`](112-auto-dreaming) | Save long-term memories and use `/dream` to propose changes in the background | Gemini, Spring AI 2.1.0, Spring AI Agent Utils 0.14.0 |
 | 79 | [`113-qxotic-voicechat-tts`](113-qxotic-voicechat-tts) | Type or speak a question and hear the answer using local speech and chat models | Qxotic Jinfer 0.3.1, Spring AI 2.1.0 |
+| 80 | [`114-hosted-tools-websearch`](114-hosted-tools-websearch) | Search the web within an allowed set of domains and ask follow-up questions | OpenAI Responses API, Spring AI 2.1.0 |
 
 ## Inspector client
 
@@ -222,7 +223,7 @@ Model provider API keys are read from environment variables and are intentionall
 
 | Variable | Used by |
 | --- | --- |
-| `OPENAI_API_KEY` | `02-rag`, `03-modular-rag`, `08-tool-search-tool`, `09-tool-search-tool-jev`, `23-multimodality-2-image-generation`, `23-multimodality-3-speech-and-transcription`, `23-multimodality-4-audio-chat`, `105-responses-api`, `106-hosted-tools-code-interpreter`, `107-hosted-tools-filesearch`, `voicechat-stt`, `voicechat-tts`, and the OpenAI portion of `voicechat-tts-elevenlabs` |
+| `OPENAI_API_KEY` | `02-rag`, `03-modular-rag`, `08-tool-search-tool`, `09-tool-search-tool-jev`, `23-multimodality-2-image-generation`, `23-multimodality-3-speech-and-transcription`, `23-multimodality-4-audio-chat`, `105-responses-api`, `106-hosted-tools-code-interpreter`, `107-hosted-tools-filesearch`, `114-hosted-tools-websearch`, `voicechat-stt`, `voicechat-tts`, and the OpenAI portion of `voicechat-tts-elevenlabs` |
 | `GEMINI_API_KEY` | Gemini-based examples, including `01-chat-memory`, `04-guardrails-input`, `05-guardrails-structured-output`, `06-guardrails-builtin-structured-output`, `07-guardrails-jev`, `10-as-a-judge-llm`, `11-as-a-judge-jev`, `12-tool-argument-augmenter`, `13-skills`, `14-todo-write`, `15-ask-user-question`, `16-subagents`, `19-auto-memory`, `20-memory-session`, `22-bank-support-agent`, `23-multimodality-1-vision-chat`, `23-multimodality-5-gemini-image-chat`, `108-session-memory`, `109-tool-confirmation`, `110-simple-graphrag`, `111-neo4j-graphrag`, `112-auto-dreaming`, and other recipes using either Google GenAI or the OpenAI-compatible Gemini endpoint |
 | `TYPESAFE_API_KEY` | `typesafe-simple` (defaults to `nothing`), `03-modular-rag`, `07-guardrails-jev`, `09-tool-search-tool-jev`, and `11-as-a-judge-jev` (the latter four default to `ollama`), all configured for a local endpoint |
 | `ELEVENLABS_API_KEY` | `voicechat-tts-elevenlabs` |
@@ -397,6 +398,21 @@ java --add-modules jdk.incubator.vector -jar 113-qxotic-voicechat-tts/build/libs
 3. Enter `/stop` to finish recording. The app prints the transcript, submits it to the chat model, and speaks the answer.
 
 Typed and spoken turns share one in-memory session. You can also type the follow-up question without a microphone. Press Ctrl+C to exit and clear the session.
+
+**114 — Hosted web search with the OpenAI Responses API**
+
+This console recipe lets `gpt-5.1` use OpenAI's hosted web search tool. The search is limited to `google.com` and `spring.io`. To change the allowed sites, edit `spring.ai.openai.responses.hosted-tools.web-search.allowed-domains` in [application.yml](114-hosted-tools-websearch/src/main/resources/application.yml).
+
+Set `OPENAI_API_KEY` in your shell and run these commands from the repository root.
+
+```bash
+./gradlew :114-hosted-tools-websearch:bootJar
+java -jar 114-hosted-tools-websearch/build/libs/114-hosted-tools-websearch-0.0.1-SNAPSHOT.jar
+```
+
+Ask `Search spring.io for the latest Spring AI release announcement. Give me the version, date, and source link.` Then ask `What changed in that release?` Both turns share an in-memory session. To check whether the model searched the web, look for `web_search_call` in the response logged by Logbook. Press Ctrl+C to exit.
+
+When switching models, keep `spring.ai.openai.chat.api` set to `responses`. Set the model and reasoning effort under `spring.ai.openai.responses` using `model` and `reasoning-effort` (currently `low`). The Responses API ignores `spring.ai.openai.chat.model`.
 
 The `01-chat-memory` recipe uses `MessageWindowChatMemory` with a maximum of 10 messages and `MessageChatMemoryAdvisor`. It introduces a name, then asks the model to recall it using the same conversation ID. Memory is held in-process and starts fresh on each run.
 
