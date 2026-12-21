@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: application
+
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      chat:
+        api: responses
+      responses:
+        model: gpt-6.1-terra
+        reasoning-effort: low
+        hosted-tools:
+          image-generation:
+            enabled: true
+            model: gpt-image-2.5-flare
+            size: 1536x1024
+
+management:
+  opentelemetry:
+    tracing:
+      sampler: always_on
+
+  otlp:
+    metrics:
+      export:
+        enabled: false
+
+logging:
+  level:
+    org.zalando: trace
