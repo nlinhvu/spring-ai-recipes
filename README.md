@@ -14,7 +14,7 @@ Gradle recipes are subprojects of a shared root build; `mcp-server-oauth` contai
 - JBang, for `jbang-tool-use` and `jbang-mcp`
 - Node.js and npm, for the `100-ag-ui` and `102-ag-ui-mcp-apps` frontends and the exchange-rate MCP server used by `22-bank-support-agent`
 
-The Gradle build uses Spring Boot 4.2.0 and defaults to Spring AI 2.0.1. The recipes `105-responses-api`, `106-hosted-tools-code-interpreter`, and `107-hosted-tools-filesearch` import Spring AI 2.1.0-RC1 for Responses API support. `108-session-memory`, `109-tool-confirmation`, `110-simple-graphrag`, `111-neo4j-graphrag`, `112-auto-dreaming`, `113-qxotic-voicechat-tts`, `114-hosted-tools-websearch`, and `115-hosted-tools-imagegen` use Spring AI 2.1.0. `116-meet-spring-ai-agent` uses Spring AI 2.1.1 with the experimental Spring AI Agent libraries at version 0.8.1.
+The Gradle build uses Spring Boot 4.2.0 and defaults to Spring AI 2.0.1. The recipes `105-responses-api`, `106-hosted-tools-code-interpreter`, and `107-hosted-tools-filesearch` import Spring AI 2.1.0-RC1 for Responses API support. `108-session-memory`, `109-tool-confirmation`, `110-simple-graphrag`, `111-neo4j-graphrag`, `112-auto-dreaming`, `113-qxotic-voicechat-tts`, `114-hosted-tools-websearch`, and `115-hosted-tools-imagegen` use Spring AI 2.1.0. `116-meet-spring-ai-agent` and `117-spring-ai-agent-graph` use Spring AI 2.1.1 with the experimental Spring AI Agent libraries at version 0.8.1.
 
 Dependencies are downloaded from Maven Central through Gradle or JBang. Recipes with Inspector integration use the local [`inspector-client`](inspector-client) Gradle library module; they do not require installing an external Inspector starter into your local Maven repository. The local [`inspector-collector`](inspector-collector) application collects and displays those events (see [Inspector collector](#inspector-collector)).
 
@@ -175,6 +175,7 @@ Open the URL printed by Vite and ask for the weather in zip code `10001` to try 
 | 80 | [`114-hosted-tools-websearch`](114-hosted-tools-websearch) | Search the web within an allowed set of domains and ask follow-up questions | OpenAI Responses API, Spring AI 2.1.0 |
 | 81 | [`115-hosted-tools-imagegen`](115-hosted-tools-imagegen) | Generate images in a chat session and save them as local PNG files | OpenAI Responses API, Spring AI 2.1.0 |
 | 82 | [`116-meet-spring-ai-agent`](116-meet-spring-ai-agent) | Get structured board game recommendations and refine them in a follow-up turn | Gemini, Spring AI 2.1.1, Spring AI Agent 0.8.1 |
+| 83 | [`117-spring-ai-agent-graph`](117-spring-ai-agent-graph) | Route customer questions to billing or technical support with a `GraphAgent` | Gemini, Spring AI 2.1.1, Spring AI Agent 0.8.1 |
 
 ## Inspector client
 
@@ -226,7 +227,7 @@ Model provider API keys are read from environment variables and are intentionall
 | Variable | Used by |
 | --- | --- |
 | `OPENAI_API_KEY` | `02-rag`, `03-modular-rag`, `08-tool-search-tool`, `09-tool-search-tool-jev`, `23-multimodality-2-image-generation`, `23-multimodality-3-speech-and-transcription`, `23-multimodality-4-audio-chat`, `105-responses-api`, `106-hosted-tools-code-interpreter`, `107-hosted-tools-filesearch`, `114-hosted-tools-websearch`, `115-hosted-tools-imagegen`, `voicechat-stt`, `voicechat-tts`, and the OpenAI portion of `voicechat-tts-elevenlabs` |
-| `GEMINI_API_KEY` | Gemini-based examples, including `01-chat-memory`, `04-guardrails-input`, `05-guardrails-structured-output`, `06-guardrails-builtin-structured-output`, `07-guardrails-jev`, `10-as-a-judge-llm`, `11-as-a-judge-jev`, `12-tool-argument-augmenter`, `13-skills`, `14-todo-write`, `15-ask-user-question`, `16-subagents`, `19-auto-memory`, `20-memory-session`, `22-bank-support-agent`, `23-multimodality-1-vision-chat`, `23-multimodality-5-gemini-image-chat`, `108-session-memory`, `109-tool-confirmation`, `110-simple-graphrag`, `111-neo4j-graphrag`, `112-auto-dreaming`, `116-meet-spring-ai-agent`, and other recipes using either Google GenAI or the OpenAI-compatible Gemini endpoint |
+| `GEMINI_API_KEY` | Gemini-based examples, including `01-chat-memory`, `04-guardrails-input`, `05-guardrails-structured-output`, `06-guardrails-builtin-structured-output`, `07-guardrails-jev`, `10-as-a-judge-llm`, `11-as-a-judge-jev`, `12-tool-argument-augmenter`, `13-skills`, `14-todo-write`, `15-ask-user-question`, `16-subagents`, `19-auto-memory`, `20-memory-session`, `22-bank-support-agent`, `23-multimodality-1-vision-chat`, `23-multimodality-5-gemini-image-chat`, `108-session-memory`, `109-tool-confirmation`, `110-simple-graphrag`, `111-neo4j-graphrag`, `112-auto-dreaming`, `116-meet-spring-ai-agent`, `117-spring-ai-agent-graph`, and other recipes using either Google GenAI or the OpenAI-compatible Gemini endpoint |
 | `TYPESAFE_API_KEY` | `typesafe-simple` (defaults to `nothing`), `03-modular-rag`, `07-guardrails-jev`, `09-tool-search-tool-jev`, and `11-as-a-judge-jev` (the latter four default to `ollama`), all configured for a local endpoint |
 | `ELEVENLABS_API_KEY` | `voicechat-tts-elevenlabs` |
 
@@ -444,6 +445,26 @@ java -jar 116-meet-spring-ai-agent/build/libs/116-meet-spring-ai-agent-0.0.1-SNA
 Ask `Recommend two cooperative board games for four players. We have 45 minutes.` The app prints each game's title, maximum player count, estimated play time, and reason for the recommendation. Then ask `What if we only have 20 minutes?` to change the time limit while keeping the other preferences.
 
 Each call uses `RunIdentification.forSession("userId:conversationId")` to share an in-memory session. When the conversation exceeds 20 turns, `SessionFeature` uses `WindowCompactionStrategy` to keep the latest 10 turns in the model's context. Press Ctrl+C to exit. Restarting the app starts a fresh session.
+
+**117 — Route support requests with Spring AI Agent Graph**
+
+[AgentConfig.java](117-spring-ai-agent-graph/src/main/java/dev/linhvu/example/AgentConfig.java) builds a `GraphAgent` from three `ChatClientAgent` instances. The `classify` node returns a `ClassifiedRequest` containing the original question and a category. Conditional edges pass just the question to either the `billing` or `technical` node. The selected agent writes the reply.
+
+The recipe uses `gemini-3.1-flash-lite` through Gemini's OpenAI-compatible endpoint. Set `GEMINI_API_KEY` in your shell and run these commands from the repository root.
+
+```bash
+./gradlew :117-spring-ai-agent-graph:bootJar
+java -jar 117-spring-ai-agent-graph/build/libs/117-spring-ai-agent-graph-0.0.1-SNAPSHOT.jar
+```
+
+Try each question separately and look for `Invoking agent` in the console to see which path the graph takes.
+
+| Example question | Expected route | Expected reply |
+| --- | --- | --- |
+| Why was I charged twice for my subscription? | `BILLING` → `billing` | The billing team will review the account. The agent makes no refund promise. |
+| Why does the app crash when I open Settings? | `TECHNICAL` → `technical` | The agent suggests troubleshooting steps. |
+
+The graph shares an in-memory session across turns. Press Ctrl+C to exit.
 
 The `01-chat-memory` recipe uses `MessageWindowChatMemory` with a maximum of 10 messages and `MessageChatMemoryAdvisor`. It introduces a name, then asks the model to recall it using the same conversation ID. Memory is held in-process and starts fresh on each run.
 
