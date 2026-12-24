@@ -14,7 +14,7 @@ Gradle recipes are subprojects of a shared root build; `mcp-server-oauth` contai
 - JBang, for `jbang-tool-use` and `jbang-mcp`
 - Node.js and npm, for the `100-ag-ui` and `102-ag-ui-mcp-apps` frontends and the exchange-rate MCP server used by `22-bank-support-agent`
 
-The Gradle build uses Spring Boot 4.2.0 and defaults to Spring AI 2.0.1. The recipes `105-responses-api`, `106-hosted-tools-code-interpreter`, and `107-hosted-tools-filesearch` import Spring AI 2.1.0-RC1 for Responses API support. `108-session-memory`, `109-tool-confirmation`, `110-simple-graphrag`, `111-neo4j-graphrag`, `112-auto-dreaming`, `113-qxotic-voicechat-tts`, `114-hosted-tools-websearch`, and `115-hosted-tools-imagegen` use Spring AI 2.1.0. `116-meet-spring-ai-agent`, `117-spring-ai-agent-graph`, and `118-spring-ai-agent-execution-context` use Spring AI 2.1.1 with the experimental Spring AI Agent libraries at version 0.8.1.
+The Gradle build uses Spring Boot 4.2.0 and defaults to Spring AI 2.0.1. The recipes `105-responses-api`, `106-hosted-tools-code-interpreter`, and `107-hosted-tools-filesearch` import Spring AI 2.1.0-RC1 for Responses API support. `108-session-memory`, `109-tool-confirmation`, `110-simple-graphrag`, `111-neo4j-graphrag`, `112-auto-dreaming`, `113-qxotic-voicechat-tts`, `114-hosted-tools-websearch`, and `115-hosted-tools-imagegen` use Spring AI 2.1.0. `116-meet-spring-ai-agent`, `117-spring-ai-agent-graph`, `118-spring-ai-agent-execution-context`, and `119-spring-ai-agent-progress-listener` use Spring AI 2.1.1 with the experimental Spring AI Agent libraries at version 0.8.1.
 
 Dependencies are downloaded from Maven Central through Gradle or JBang. Recipes with Inspector integration use the local [`inspector-client`](inspector-client) Gradle library module; they do not require installing an external Inspector starter into your local Maven repository. The local [`inspector-collector`](inspector-collector) application collects and displays those events (see [Inspector collector](#inspector-collector)).
 
@@ -177,6 +177,7 @@ Open the URL printed by Vite and ask for the weather in zip code `10001` to try 
 | 82 | [`116-meet-spring-ai-agent`](116-meet-spring-ai-agent) | Get structured board game recommendations and refine them in a follow-up turn | Gemini, Spring AI 2.1.1, Spring AI Agent 0.8.1 |
 | 83 | [`117-spring-ai-agent-graph`](117-spring-ai-agent-graph) | Route customer questions to billing or technical support with a `GraphAgent` | Gemini, Spring AI 2.1.1, Spring AI Agent 0.8.1 |
 | 84 | [`118-spring-ai-agent-execution-context`](118-spring-ai-agent-execution-context) | Preserve the original question across graph nodes using the agent execution context | Gemini, Spring AI 2.1.1, Spring AI Agent 0.8.1 |
+| 85 | [`119-spring-ai-agent-progress-listener`](119-spring-ai-agent-progress-listener) | Use an `AgentListener` to show progress as each support agent starts | Gemini, Spring AI 2.1.1, Spring AI Agent 0.8.1 |
 
 ## Inspector client
 
@@ -228,7 +229,7 @@ Model provider API keys are read from environment variables and are intentionall
 | Variable | Used by |
 | --- | --- |
 | `OPENAI_API_KEY` | `02-rag`, `03-modular-rag`, `08-tool-search-tool`, `09-tool-search-tool-jev`, `23-multimodality-2-image-generation`, `23-multimodality-3-speech-and-transcription`, `23-multimodality-4-audio-chat`, `105-responses-api`, `106-hosted-tools-code-interpreter`, `107-hosted-tools-filesearch`, `114-hosted-tools-websearch`, `115-hosted-tools-imagegen`, `voicechat-stt`, `voicechat-tts`, and the OpenAI portion of `voicechat-tts-elevenlabs` |
-| `GEMINI_API_KEY` | Gemini-based examples, including `01-chat-memory`, `04-guardrails-input`, `05-guardrails-structured-output`, `06-guardrails-builtin-structured-output`, `07-guardrails-jev`, `10-as-a-judge-llm`, `11-as-a-judge-jev`, `12-tool-argument-augmenter`, `13-skills`, `14-todo-write`, `15-ask-user-question`, `16-subagents`, `19-auto-memory`, `20-memory-session`, `22-bank-support-agent`, `23-multimodality-1-vision-chat`, `23-multimodality-5-gemini-image-chat`, `108-session-memory`, `109-tool-confirmation`, `110-simple-graphrag`, `111-neo4j-graphrag`, `112-auto-dreaming`, `116-meet-spring-ai-agent`, `117-spring-ai-agent-graph`, `118-spring-ai-agent-execution-context`, and other recipes using either Google GenAI or the OpenAI-compatible Gemini endpoint |
+| `GEMINI_API_KEY` | Gemini-based examples, including `01-chat-memory`, `04-guardrails-input`, `05-guardrails-structured-output`, `06-guardrails-builtin-structured-output`, `07-guardrails-jev`, `10-as-a-judge-llm`, `11-as-a-judge-jev`, `12-tool-argument-augmenter`, `13-skills`, `14-todo-write`, `15-ask-user-question`, `16-subagents`, `19-auto-memory`, `20-memory-session`, `22-bank-support-agent`, `23-multimodality-1-vision-chat`, `23-multimodality-5-gemini-image-chat`, `108-session-memory`, `109-tool-confirmation`, `110-simple-graphrag`, `111-neo4j-graphrag`, `112-auto-dreaming`, `116-meet-spring-ai-agent`, `117-spring-ai-agent-graph`, `118-spring-ai-agent-execution-context`, `119-spring-ai-agent-progress-listener`, and other recipes using either Google GenAI or the OpenAI-compatible Gemini endpoint |
 | `TYPESAFE_API_KEY` | `typesafe-simple` (defaults to `nothing`), `03-modular-rag`, `07-guardrails-jev`, `09-tool-search-tool-jev`, and `11-as-a-judge-jev` (the latter four default to `ollama`), all configured for a local endpoint |
 | `ELEVENLABS_API_KEY` | `voicechat-tts-elevenlabs` |
 
@@ -489,6 +490,28 @@ Try `Why was I charged twice for my March subscription?` and then `Why does the 
 To inspect the stored question in IntelliJ, set a breakpoint on the line that reads `QUESTION` in `restoreQuestion`. Debug [Application.java](118-spring-ai-agent-execution-context/src/main/java/dev/linhvu/example/Application.java) with `GEMINI_API_KEY` set in the run configuration. Enter either question and evaluate `ctx.getStorage().get(QUESTION)` when execution pauses.
 
 The execution context carries the question between nodes in one run. The in-memory session keeps conversation history across turns.
+
+**119 — Show progress with an agent lifecycle listener**
+
+This recipe adds progress messages to the support graph from module 118. In [AgentConfig.java](119-spring-ai-agent-progress-listener/src/main/java/dev/linhvu/example/AgentConfig.java), an `AgentListener` listens for `AgentLifecycleEvent.AgentStartedEvent`. It looks up `event.path()` in `PROGRESS_MESSAGES` and prints a message only for matching paths. The keys include the trailing slash in `classify/`, `billing/`, and `technical/`.
+
+The recipe uses `gemini-3.1-flash-lite` through Gemini's OpenAI-compatible endpoint. Set `GEMINI_API_KEY` in your shell and run these commands from the repository root.
+
+```bash
+./gradlew :119-spring-ai-agent-progress-listener:bootJar
+java -jar 119-spring-ai-agent-progress-listener/build/libs/119-spring-ai-agent-progress-listener-0.0.1-SNAPSHOT.jar
+```
+
+Ask `Why was I charged twice for my subscription?` Look for these two progress messages before the final reply.
+
+```text
+  → Analyzing your question...
+  → Consulting our billing specialist...
+```
+
+Then ask `Why does the app crash when I open Settings?` The first message stays the same. If the classifier selects technical support, the second changes to `→ Consulting our technical specialist...`.
+
+The listener prints these updates as each agent starts. [Application.java](119-spring-ai-agent-progress-listener/src/main/java/dev/linhvu/example/Application.java) prints the complete answer once `agent.result(...)` returns. Press Ctrl+C to exit.
 
 The `01-chat-memory` recipe uses `MessageWindowChatMemory` with a maximum of 10 messages and `MessageChatMemoryAdvisor`. It introduces a name, then asks the model to recall it using the same conversation ID. Memory is held in-process and starts fresh on each run.
 
